@@ -1,12 +1,12 @@
-= oasp4Ionic
-// Font Sapiña, Carlos <carlos.font-sapina@capgemini.com>
-// v1.0, 2018-01,
+= devon4ng-ionic-application-template
+// Ambuludi Olmedo, Juan Andres <juan-andres.ambuludi-olmedo@capgemini.com>
+// v2.0, 2019-03,
 :toc:
 :hardbreak:
 :sectnums:
 :icons: font
 
- Documentation about the template oasp4ionic.
+ Documentation about the template devon4ng-ionic-application-template.
 
 :numbered:
 == Introduction
@@ -18,85 +18,99 @@ from a database.
 :numbered: 
 == How to use
 
-Unpack the basic package at the workspace folder of your oasp4j project, then generate with cobigen the desired 
-functionality. Now to connect your device to the backend, you need to change the serverPath.ts with the ip of your
-backend service.
+Download the project or clone this repository, then generate with cobigen the desired functionality. Now to connect your device to the backend, you need to set the URL of your backend service in the files *environments.ts*, *environments.prod.ts* and *environments.android.ts*.
 
-In order to test your application in your smartphone, the best solution is to connect both your server and the testing device to the same network, and then checking your backend service ip with ipconfig, after that deploy on your mobile device.
+To run the front-end, the following steps have to be done:
 
-You'll need to figure out the external ip or to use your smartphone wifi access point functionality if the previous solution didn't work.
+* run `npm install` in the root folder
+* run `ionic serve`
+
+After that, a browser window will be opened to show the app.
+
+To display the results on an android device:
+
+* run `ionic build --configuration=android`
+* run `npx cap add android`
+* run `npx cap copy`
+* run `npx cap open android`
+
+The last command opens Android Studio. Once it is opened, build the sdk and run an emulator/connect a device.
 
 :numbered:
 == App
 
-In the app.html we can generate the contents of the menu we're going to use in all the aplication, which includes the 
-diferent pages which we allow access from the menu, as well as manage the navigation when clicking those pages.
+In the *app.component.html* we can generate the contents of the menu we're going to use in all the aplication, which includes the diferent pages which we allow access from the menu, as well as manage the navigation when clicking those pages.
 
-app.component.ts contains the array with the pages and its components, this is the place to add new pages that show on the menu.
+*app.component.ts* contains the array with the pages and its components, this is the place to add new pages that show on the menu.
 
-app.module.ts is the big deal, we need to declare every component used in the application as well as the
+*app.module.ts* is the big deal, we need to declare every component used in the application as well as the
 diferent providers (called services in angular).
+
+Since its version 4, the way ionic manages the navigation is identical as angular, moreover, ionic generates the same *app-routing.module.ts* to manage angular's routing.
 
 :numbered:
 === Aplication services
 
-First we have the exported URL of the backend service in the assets folder, serverPath.ts. This file only has the address we're connecting with the application.
+First we have the exported URL of the backend service in the environments folder, *environment.ts*. This file only has the address we're connecting with the application.
 
-Secondly we have business-operator.ts, a service whose purpose is building the different paths needed in the application. Obviously, relies on the URL of serverPath.ts .
+Secondly we have *business-operator.ts*, a service whose purpose is building the different paths needed in the application. It relies on the URL of environment.ts.
 
-In auth-Service we manage the state of authentication of the user, and the storage of the jwt token, necessary for authenthication after the login.
+In *auth-service* we manage the state of authentication of the user, and the storage of the jwt token, necessary for authenthication after the login. Related with this server, insided the file *auth-guard.service.ts* there is an authentication guard, which restricts the access to not allowed pages.
 
-There is an interceptor implemented in httpinterceptor.ts, his only role in the template application is to modify the messages we send 
+There is an interceptor implemented in *httpinterceptor.ts*, his only role in the template application is to modify the messages we send 
 by setting the jwt token stored in auth-Service in the headers of the messages out.
 
-loginProvider is a service that builds the http petition and returns it as a promise.
+*loginProvider* is a service that builds the http petition and returns it as a promise.
+
+Finally, a service is needed to retrieve and modifiy data. This functionality can be found on *sampledata-rest.ts*.
+
+image::images/ionic-flow.png["Ionic flow", link="images/ionic-flow.png"] 
 
 :numbered:
 === Application component
 
 There is only one component used globally in the application, the header component, as its name suggests 
-his purpose is to service as header for the main pages. It has a menu button, whose content is defined in app.html, 
-and its functionality is defined in app.component.ts, two buttons for language changes that hide depending on the current
-language and the logout button.
+his purpose is to service as header for the main pages. It has a menu button, whose content is defined in app.component.html, and its functionality is defined in app.component.ts, a button for language changes that changes depending on the current language and the logout button.
 
-For the implementation of new languages you'll need to define a new .json in assets/i18n and a new button.
+For the implementation of new languages you'll need to define a new .json in *assets/i18n*.
 
 :numbered:
 == Pages
 
 :numbered: 
-=== "Sample"
-
-The purpose is simple, we need to load a table from a backend service, and being able to
-do basic operations with it, which are adding, modifying or deleting.
-
-In order to achieve this, we have 2 main providers, "sample"-bussiness and "sample"store, the first manages and builds the different paths our service uses on the rest service.
-The second one, is merely storage for the "table" data, in case we had to limit the amount of data we receive from the server.
-
-"sample" contains the table, and imports the component "sample"-operations, a simple list of buttons (called fav buttons)
-with the different operations. this component, manages the functionality of the buttons, and calls for
-"sample"-operations-dialog with different parameters (which are used to build the proper dialog) depending on which button was clicked.
-
-So, for example, to do a new operation (such as inspect) you need to add a new button in "sample-operations"
-, implement its functionality and then modify "sample-operations-dialog" to accommodate this new view
-(or implement a new one).
-
-Needless to say, popup dialogs are translated when called by checking the current language.
-
-Finally, a simple infinite scrolling is already implemented in "sample".ts.
- 
-
-:numbered:
 === Login
+ 
+The login page displays a login form with two mandatory fields: username and password.
 
-A simple page, with a form that uses the information on that form and sends it to the service you're
-authenticating, for testing purpose the form already is set with username = waiter, password = waiter.
+In order to access to the rest of the pages, the correct credentials have to set. Once the correct data is introduced and the submit button is clicked, the app redirects the user to a home page.
+
+image:images/loginpage.PNG["Ionic login page en", 241, link="images/loginpage.PNG"] image:images/loginpage_es.PNG["Ionic login page es", 241, link="images/loginpage_es.PNG"]
+
+image::images/menu.PNG["Ionic menu", 241, link="images/menu.PNG"]
+
+NOTE: For testing purposes, user and password are equals: waiter
 
 :numbered:
 === Home
 
-Another simple page, with a bit of text, and an image, this is just an example page or "welcome" page.
-Images and "custom" icons must be included in the corresponding folders in the assets\images or assets\icons
-folders found in src.
+Home is the first page a valid user see, it contains the Capgemini logo and a header with a side menu that lets the user go to other available pages.
 
+Images and "custom" icons must be included in the corresponding folders in the *assets\images* or *assets\icons* folders found in src.
 
+image::images/homepage.PNG["Ionic home page", 241,link="images/homepage.PNG"]
+
+:numbered:
+=== Sample data list
+
+The purpose of the Sample data list page is to show the data that receives from a service, to do so, it uses an ionic list.
+
+This page uses the same header as the home page, furthermore, it has another menu which allows the user to modify, add, delete and search data, however modify and delete options are only avaible when an element from the displayed list is clicked.
+
+image:images/sample-data-no-click.PNG["Ionic sample data list", 241, link="images/sample-data-no-click.PNG"] image:images/sample-data-click.PNG["Ionic sample data list clicked", 241, link="images/sample-data-click.PNG"]
+
+:numbered:
+=== Sample data detail
+
+Sample data detail show the details of a selected item in the Sample data list page.
+
+image::images/data-detail.PNG["Ionic data detail", 241, link="images/data-detail.PNG"]
